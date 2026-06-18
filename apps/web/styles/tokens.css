@@ -1,31 +1,32 @@
 /**
  * Ridon design tokens (spec §5). Colors are stored as space-separated RGB
  * channels so Tailwind's `rgb(var(--token) / <alpha-value>)` can apply opacity.
+ * Brand palette: #fe7f2d (orange) + #233d4d (deep teal).
  */
 :root {
-  --brand: 85 56 238; /* #5538EE deep violet */
-  --brand-strong: 63 39 196; /* #3F27C4 */
+  --brand: 254 127 45; /* #fe7f2d orange */
+  --brand-strong: 224 106 26; /* #e06a1a darker orange (hover) */
   --go: 25 195 125; /* #19C37D moving/success */
   --accent: 255 176 32; /* #FFB020 energy/ratings */
   --danger: 242 58 78; /* #F23A4E SOS/errors */
-  --info: 59 130 246; /* #3B82F6 */
-  --ink: 14 17 23; /* #0E1117 text */
-  --muted: 91 100 114; /* #5B6472 */
+  --info: 53 99 132; /* #356384 teal-blue */
+  --ink: 35 61 77; /* #233d4d deep teal text */
+  --muted: 91 110 122; /* #5B6E7A teal-grey */
   --surface: 255 255 255; /* #FFFFFF */
-  --surface-2: 246 247 251; /* #F6F7FB */
-  --border: 230 232 239; /* #E6E8EF */
+  --surface-2: 244 246 248; /* #F4F6F8 */
+  --border: 224 230 234; /* #E0E6EA */
 }
 
 .dark {
-  --brand: 124 104 255; /* lift violet for dark bg */
-  --brand-strong: 99 79 240;
+  --brand: 255 146 77; /* #ff924d lifted orange for dark bg */
+  --brand-strong: 254 127 45; /* #fe7f2d */
   --go: 37 211 138;
   --accent: 255 184 51;
   --danger: 255 92 110;
-  --info: 96 165 250;
-  --ink: 244 246 251; /* #F4F6FB text */
-  --muted: 154 163 178; /* #9AA3B2 */
-  --surface: 14 17 23; /* #0E1117 */
-  --surface-2: 22 26 35; /* #161A23 */
-  --border: 38 43 54; /* #262B36 */
+  --info: 122 170 198; /* #7AAAC6 */
+  --ink: 238 242 244; /* #EEF2F4 text */
+  --muted: 150 170 182; /* #96AAB6 */
+  --surface: 26 45 56; /* #1A2D38 deep teal base */
+  --surface-2: 35 61 77; /* #233d4d cards */
+  --border: 52 78 92; /* #344E5C */
 }

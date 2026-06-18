@@ -1,8 +1,20 @@
-import { and, desc, eq } from "drizzle-orm";
+import { and, desc, eq, sql } from "drizzle-orm";
 import { db, rentalVehicles, rentals } from "@ridon/db";
+import type { RentalVehicleType } from "@ridon/shared";
 
 export type RentalRow = typeof rentals.$inferSelect;
 export type RentalVehicleRow = typeof rentalVehicles.$inferSelect;
+
+export interface NearbyVehicleRow {
+  id: string;
+  type: RentalVehicleType;
+  code: string;
+  lat: number;
+  lng: number;
+  batteryLevel: number | null;
+  pricePerMinute: string;
+  distanceKm: number;
+}
 
 const money = (n: number) => n.toFixed(2);
 
@@ -11,6 +23,22 @@ export const rentalsRepository = {
     return db.query.rentalVehicles.findMany({
       where: eq(rentalVehicles.status, "available"),
     });
+  },
+
+  /** Available vehicles within `radiusKm`, nearest first — PostGIS ST_DWithin. */
+  async findAvailableNear(lat: number, lng: number, radiusKm: number) {
+    const point = sql`ST_SetSRID(ST_MakePoint(${lng}, ${lat}), 4326)::geography`;
+    const res = await db.execute(sql`
+      SELECT id, type, code, lat, lng,
+             battery_level AS "batteryLevel",
+             price_per_minute AS "pricePerMinute",
+             ST_Distance(geog, ${point}) / 1000 AS "distanceKm"
+      FROM rental_vehicles
+      WHERE status = 'available' AND geog IS NOT NULL
+        AND ST_DWithin(geog, ${point}, ${radiusKm * 1000})
+      ORDER BY "distanceKm" ASC
+    `);
+    return (res.rows as unknown as NearbyVehicleRow[]) ?? [];
   },
 
   findVehicleByCode(code: string) {

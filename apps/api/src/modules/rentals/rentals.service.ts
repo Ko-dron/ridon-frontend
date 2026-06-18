@@ -1,28 +1,22 @@
 import type { EndRentalInput, NearbyRentalsInput, UnlockRentalInput } from "@ridon/shared";
 import { badRequest, conflict, forbidden, notFound } from "../../lib/errors.js";
-import { haversineKm } from "../../lib/geo.js";
 import { walletRepository } from "../wallet/wallet.repository.js";
 import { rentalsRepository } from "./rentals.repository.js";
 
 export const rentalsService = {
-  /** Available vehicles within the radius, nearest first. */
+  /** Available vehicles within the radius, nearest first (PostGIS ST_DWithin). */
   async nearby(input: NearbyRentalsInput) {
-    const origin = { lat: input.lat, lng: input.lng };
-    const vehicles = await rentalsRepository.listAvailable();
-    return vehicles
-      .filter((v) => v.lat != null && v.lng != null)
-      .map((v) => ({
-        id: v.id,
-        type: v.type,
-        code: v.code,
-        lat: v.lat,
-        lng: v.lng,
-        batteryLevel: v.batteryLevel,
-        pricePerMinute: Number(v.pricePerMinute),
-        distanceKm: Math.round(haversineKm(origin, { lat: v.lat!, lng: v.lng! }) * 100) / 100,
-      }))
-      .filter((v) => v.distanceKm <= input.radiusKm)
-      .sort((a, b) => a.distanceKm - b.distanceKm);
+    const rows = await rentalsRepository.findAvailableNear(input.lat, input.lng, input.radiusKm);
+    return rows.map((v) => ({
+      id: v.id,
+      type: v.type,
+      code: v.code,
+      lat: v.lat,
+      lng: v.lng,
+      batteryLevel: v.batteryLevel,
+      pricePerMinute: Number(v.pricePerMinute),
+      distanceKm: Math.round(v.distanceKm * 100) / 100,
+    }));
   },
 
   async unlock(userId: string, input: UnlockRentalInput) {

@@ -59,7 +59,7 @@ sequenceDiagram
 | Separate Vercel + Render deploys | Vercel can't hold persistent WebSocket connections; Render can | Two deploy targets, CORS config |
 | Neon serverless + `ws` driver | Postgres that scales to zero, cheap to start | Cold starts on free tier |
 | Refresh tokens hashed + rotating | Limits blast radius if DB leaks; revocation possible | Extra table + lookup per refresh |
-| Haversine now, PostGIS later | Ship MVP without GIS ops burden | Re-index work in Phase 3 |
+| PostGIS generated `geog` + GIST | Indexed `ST_DWithin` radius queries; auto-synced from lat/lng, no app writes | Requires the PostGIS extension; haversine kept as fallback |
 | Heuristic AI behind interfaces | Deliver value immediately, swap models later | Heuristics need tuning |
 
 ## Phasing

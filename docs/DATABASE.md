@@ -73,13 +73,20 @@ pnpm db:seed       # insert demo data (passengers, drivers, vehicles, ride, admi
 pnpm db:studio     # Drizzle Studio
 ```
 
-## Production geo (Phase 3)
+## Geo (PostGIS)
 
-MVP computes nearby drivers via the **haversine** formula (JS/SQL) using `current_lat/current_lng`. For production:
+Migration `0004_postgis` enables **PostGIS** and adds a `geog geography(Point,4326)`
+column to `driver_profiles` and `rental_vehicles`. The column is `GENERATED ALWAYS …
+STORED` from the existing `lat/lng`, so it stays in sync with **no application
+writes**, and is backed by a GIST index:
 
 ```sql
 CREATE EXTENSION IF NOT EXISTS postgis;
--- add geography(Point,4326) columns + GIST index, query with ST_DWithin
+ALTER TABLE rental_vehicles ADD COLUMN geog geography(Point,4326)
+  GENERATED ALWAYS AS (ST_SetSRID(ST_MakePoint(lng, lat), 4326)::geography) STORED;
+CREATE INDEX rental_vehicles_geog_idx ON rental_vehicles USING gist (geog);
 ```
 
-Keep `current_lat/current_lng` as the simple path; layer PostGIS in alongside it.
+Radius queries use `ST_DWithin` / `ST_Distance` (see `rentalsRepository.findAvailableNear`).
+The `lat/lng` columns remain the source of truth; the haversine helper (`lib/geo.ts`)
+stays as a dependency-free fallback for in-memory ranking.

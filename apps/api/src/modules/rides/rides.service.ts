@@ -9,6 +9,7 @@ import { badRequest, forbidden, notFound } from "../../lib/errors.js";
 import { buildShareUrl } from "../../lib/share.js";
 import { verifyShareToken } from "../../lib/jwt.js";
 import { calculateFare } from "../../services/fare.service.js";
+import { demandPredictor } from "../../services/ai.service.js";
 import { mapsProvider } from "../../services/maps.service.js";
 import { rankDrivers } from "../../services/matching.service.js";
 import { driversRepository } from "../drivers/drivers.repository.js";
@@ -32,19 +33,23 @@ function assertParticipant(ride: RideRow, userId: string) {
 export const ridesService = {
   async quote(input: RideQuoteInput) {
     const route = await mapsProvider.route(input.pickup, input.dropoff);
+    const { surgeMultiplier } = demandPredictor.predict(input.pickup);
     return calculateFare({
       transportType: input.transportType,
       distanceKm: route.distanceKm,
       durationMin: route.durationMin,
+      surge: () => surgeMultiplier,
     });
   },
 
   async create(passengerId: string, input: CreateRideInput) {
     const route = await mapsProvider.route(input.pickup, input.dropoff);
+    const { surgeMultiplier } = demandPredictor.predict(input.pickup);
     const fare = calculateFare({
       transportType: input.transportType,
       distanceKm: route.distanceKm,
       durationMin: route.durationMin,
+      surge: () => surgeMultiplier,
     });
 
     const ride = await ridesRepository.create({

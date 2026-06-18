@@ -15,6 +15,9 @@ import { ridesController } from "./rides.controller.js";
 
 export const ridesRouter: RouterType = Router();
 
+/** Public read-only trip-share view (spec §9). Must precede the auth gate. */
+ridesRouter.get("/share/:token", asyncHandler(ridesController.sharedView));
+
 ridesRouter.use(requireAuth);
 
 ridesRouter.post("/quote", validate(rideQuoteSchema), asyncHandler(ridesController.quote));
@@ -38,3 +41,4 @@ ridesRouter.post("/:id/cancel", validate(cancelRideSchema), asyncHandler(ridesCo
 ridesRouter.post("/:id/start", requireRole("driver"), asyncHandler(ridesController.start));
 ridesRouter.post("/:id/complete", requireRole("driver"), asyncHandler(ridesController.complete));
 ridesRouter.post("/:id/rate", validate(rateRideSchema), asyncHandler(ridesController.rate));
+ridesRouter.get("/:id/share", asyncHandler(ridesController.share));

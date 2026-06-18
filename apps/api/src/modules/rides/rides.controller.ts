@@ -57,4 +57,15 @@ export const ridesController = {
     const rating = await ridesService.rate(req.params.id!, req.user!.id, req.body);
     sendData(res, { rating }, 201);
   },
+
+  async share(req: Request, res: Response) {
+    const link = await ridesService.getShareLink(req.params.id!, req.user!.id);
+    sendData(res, link);
+  },
+
+  /** Public — backs the read-only trip-share page; no auth. */
+  async sharedView(req: Request, res: Response) {
+    const ride = await ridesService.resolveShare(req.params.token!);
+    sendData(res, { ride });
+  },
 };

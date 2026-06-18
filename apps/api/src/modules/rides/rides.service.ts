@@ -6,6 +6,8 @@ import type {
   RideQuoteInput,
 } from "@ridon/shared";
 import { badRequest, forbidden, notFound } from "../../lib/errors.js";
+import { buildShareUrl } from "../../lib/share.js";
+import { verifyShareToken } from "../../lib/jwt.js";
 import { calculateFare } from "../../services/fare.service.js";
 import { mapsProvider } from "../../services/maps.service.js";
 import { rankDrivers } from "../../services/matching.service.js";
@@ -193,6 +195,48 @@ export const ridesService = {
     await ridesRepository.incrementDriverTrips(driverId);
     emitStatusChanged(rideId, "completed", { finalFare: Number(updated.finalFare) });
     return updated;
+  },
+
+  /** Mint a public, read-only share link for an ongoing ride (spec §9). */
+  async getShareLink(rideId: string, userId: string) {
+    const ride = await ridesRepository.findByIdRaw(rideId);
+    if (!ride) throw notFound("Ride not found");
+    assertParticipant(ride, userId);
+    return { url: buildShareUrl(rideId), expiresInHours: 2 };
+  },
+
+  /** Resolve a share token to a privacy-safe ride snapshot (no auth, no PII leak). */
+  async resolveShare(token: string) {
+    let rideId: string;
+    try {
+      ({ rideId } = verifyShareToken(token));
+    } catch {
+      throw notFound("This share link is invalid or has expired");
+    }
+    const result = await ridesRepository.findForShare(rideId);
+    if (!result) throw notFound("Ride not found");
+    const { ride, location } = result;
+    return {
+      status: ride.status,
+      transportType: ride.transportType,
+      pickup: { lat: ride.pickupLat, lng: ride.pickupLng, address: ride.pickupAddress },
+      dropoff: { lat: ride.dropoffLat, lng: ride.dropoffLng, address: ride.dropoffAddress },
+      driver: ride.driver
+        ? { name: ride.driver.fullName, photoUrl: ride.driver.profilePhotoUrl }
+        : null,
+      vehicle: ride.vehicle
+        ? {
+            make: ride.vehicle.make,
+            model: ride.vehicle.model,
+            color: ride.vehicle.color,
+            plateNumber: ride.vehicle.plateNumber,
+          }
+        : null,
+      driverLocation:
+        location?.currentLat != null && location?.currentLng != null
+          ? { lat: location.currentLat, lng: location.currentLng, at: location.lastSeenAt }
+          : null,
+    };
   },
 
   async rate(rideId: string, raterId: string, input: RateRideInput) {

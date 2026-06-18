@@ -6,3 +6,5 @@ export * from "./schemas/ride";
 export * from "./schemas/driver";
 export * from "./schemas/user";
 export * from "./schemas/wallet";
+export * from "./schemas/safety";
+export * from "./schemas/delivery";

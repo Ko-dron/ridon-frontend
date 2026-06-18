@@ -6,6 +6,8 @@ import { ridesRouter } from "./modules/rides/rides.routes.js";
 import { walletRouter } from "./modules/wallet/wallet.routes.js";
 import { paymentsRouter } from "./modules/payments/payments.routes.js";
 import { adminRouter } from "./modules/admin/admin.routes.js";
+import { safetyRouter } from "./modules/safety/safety.routes.js";
+import { deliveriesRouter } from "./modules/deliveries/deliveries.routes.js";
 
 /** Mounts all /api/v1 resource routers. Grows per phase (spec §7). */
 export const apiRouter: RouterType = Router();
@@ -21,3 +23,5 @@ apiRouter.use("/rides", ridesRouter);
 apiRouter.use("/wallet", walletRouter);
 apiRouter.use("/payments", paymentsRouter);
 apiRouter.use("/admin", adminRouter);
+apiRouter.use("/safety", safetyRouter);
+apiRouter.use("/deliveries", deliveriesRouter);

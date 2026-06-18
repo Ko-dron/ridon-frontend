@@ -55,8 +55,8 @@ Body: `phone`, `code`. Marks the phone verified. → `{ data: { ok: true } }`
 **Drivers:** `POST /drivers/onboard`, `PATCH /drivers/status`, `PATCH /drivers/location`, `GET /drivers/earnings|heatmap|forecast`.
 **Rides:** `POST /rides/quote`, `POST /rides`, `GET /rides[/:id]`, `POST /rides/:id/bids`, `GET /rides/:id/bids`, `POST /rides/:id/accept-bid|cancel|start|complete|rate`.
 **Payments/wallet:** `POST /payments/initialize`, `POST /payments/webhook`, `GET /wallet`, `POST /wallet/topup`, `GET /wallet/transactions`.
-**Delivery:** `POST /deliveries`, `GET /deliveries/:id`, `POST /deliveries/:id/confirm`.
-**Safety:** `POST /safety/sos`, `POST /safety/events`, `GET /rides/:id/share`.
+**Delivery:** `POST /deliveries`, `GET /deliveries[/:id]`, `POST /deliveries/:id/accept|status|confirm|cancel`.
+**Safety:** `POST /safety/sos`, `POST/GET /safety/events`, `POST /safety/events/:id/resolve`, `GET /rides/:id/share`, `GET /rides/share/:token` _(public)_.
 **Admin:** `GET /admin/rides/live|drivers|users|metrics|complaints`, `PATCH /admin/drivers/:id/verify`.
 
 ---
@@ -75,4 +75,6 @@ Connect with JWT: `io(WS_URL, { auth: { token } })`.
 | S→C | `ride:bid_received` | bid object _(Phase 2)_ |
 | S→C | `ride:status_changed` | `{ rideId, status }` _(Phase 1)_ |
 | S→C | `driver:new_request` | ride request _(Phase 1)_ |
-| S→C | `safety:alert` | `{ rideId, type }` _(Phase 2)_ |
+| S→C | `safety:alert` | `{ rideId, type, lat?, lng?, at }` _(Phase 2)_ |
+| S→C | `driver:new_delivery` | delivery request _(Phase 2)_ |
+| S→C | `delivery:status_changed` | `{ deliveryId, status }` _(Phase 2)_ |

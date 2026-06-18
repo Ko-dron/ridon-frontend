@@ -369,3 +369,8 @@ export const rideBidsRelations = relations(rideBids, ({ one }) => ({
   ride: one(rides, { fields: [rideBids.rideId], references: [rides.id] }),
   driver: one(users, { fields: [rideBids.driverId], references: [users.id] }),
 }));
+
+export const deliveriesRelations = relations(deliveries, ({ one }) => ({
+  sender: one(users, { fields: [deliveries.senderId], references: [users.id] }),
+  driver: one(users, { fields: [deliveries.driverId], references: [users.id] }),
+}));

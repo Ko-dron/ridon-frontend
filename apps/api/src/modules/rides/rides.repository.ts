@@ -54,6 +54,25 @@ export const ridesRepository = {
     return db.query.rides.findFirst({ where: eq(rides.id, id) });
   },
 
+  /** Read-only ride + driver/vehicle/live-location for the public share page. */
+  async findForShare(id: string) {
+    const ride = await db.query.rides.findFirst({
+      where: eq(rides.id, id),
+      with: {
+        driver: { columns: { id: true, fullName: true, profilePhotoUrl: true } },
+        vehicle: true,
+      },
+    });
+    if (!ride) return null;
+    const location = ride.driverId
+      ? await db.query.driverProfiles.findFirst({
+          where: eq(driverProfiles.userId, ride.driverId),
+          columns: { currentLat: true, currentLng: true, lastSeenAt: true },
+        })
+      : null;
+    return { ride, location };
+  },
+
   listForUser(userId: string, opts: { page: number; limit: number }) {
     return db.query.rides.findMany({
       where: or(eq(rides.passengerId, userId), eq(rides.driverId, userId)),

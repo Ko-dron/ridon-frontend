@@ -57,6 +57,7 @@ Body: `phone`, `code`. Marks the phone verified. → `{ data: { ok: true } }`
 **Payments/wallet:** `POST /payments/initialize`, `POST /payments/webhook`, `GET /wallet`, `POST /wallet/topup`, `GET /wallet/transactions`.
 **Delivery:** `POST /deliveries`, `GET /deliveries[/:id]`, `POST /deliveries/:id/accept|status|confirm|cancel`.
 **Safety:** `POST /safety/sos`, `POST/GET /safety/events`, `POST /safety/events/:id/resolve`, `GET /rides/:id/share`, `GET /rides/share/:token` _(public)_.
+**Subscriptions (driver):** `GET /subscriptions/plans`, `GET /subscriptions/me`, `POST /subscriptions`, `POST /subscriptions/:id/cancel`. Paid plans lower the commission cut and are charged from the driver's wallet.
 **Admin:** `GET /admin/rides/live|drivers|users|metrics|complaints`, `PATCH /admin/drivers/:id/verify`.
 
 ---

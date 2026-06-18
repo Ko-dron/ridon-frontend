@@ -8,3 +8,4 @@ export * from "./schemas/user";
 export * from "./schemas/wallet";
 export * from "./schemas/safety";
 export * from "./schemas/delivery";
+export * from "./schemas/subscription";

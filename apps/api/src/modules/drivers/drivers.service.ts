@@ -1,9 +1,11 @@
 import type { DriverLocationInput, DriverOnboardInput, DriverStatusInput } from "@ridon/shared";
+import { getPlan } from "@ridon/shared";
 import { badRequest, notFound } from "../../lib/errors.js";
+import { subscriptionsRepository } from "../subscriptions/subscriptions.repository.js";
 import { driversRepository } from "./drivers.repository.js";
 
-/** Platform commission taken from gross fares (spec §10 cash settlement). */
-const COMMISSION_RATE = 0.15;
+/** Baseline commission for drivers without a paid subscription (spec §10, §13). */
+const DEFAULT_COMMISSION_RATE = getPlan("free")!.commissionRate;
 
 export const driversService = {
   async onboard(userId: string, input: DriverOnboardInput) {
@@ -38,15 +40,20 @@ export const driversService = {
     const startOfDay = new Date(now.getFullYear(), now.getMonth(), now.getDate());
     const weekAgo = new Date(now.getTime() - 7 * 86_400_000);
 
-    const [today, week] = await Promise.all([
+    const [today, week, activeSub] = await Promise.all([
       driversRepository.earningsSince(driverId, startOfDay),
       driversRepository.earningsSince(driverId, weekAgo),
+      subscriptionsRepository.findActive(driverId),
     ]);
 
-    const net = (gross: string) => Math.round(Number(gross) * (1 - COMMISSION_RATE) * 100) / 100;
+    // A paid subscription lowers the commission cut on the driver's gross fares.
+    const commissionRate = activeSub
+      ? (getPlan(activeSub.plan)?.commissionRate ?? DEFAULT_COMMISSION_RATE)
+      : DEFAULT_COMMISSION_RATE;
+    const net = (gross: string) => Math.round(Number(gross) * (1 - commissionRate) * 100) / 100;
     return {
       currency: "GHS",
-      commissionRate: COMMISSION_RATE,
+      commissionRate,
       today: { trips: today.trips, gross: Number(today.gross), net: net(today.gross) },
       week: { trips: week.trips, gross: Number(week.gross), net: net(week.gross) },
     };

@@ -28,7 +28,7 @@ export interface PaymentProvider {
   verifySignature(rawBody: Buffer, signature: string | undefined): boolean;
 }
 
-class PaystackProvider implements PaymentProvider {
+export class PaystackProvider implements PaymentProvider {
   readonly name = "paystack" as const;
   constructor(
     private readonly secretKey: string,

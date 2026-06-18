@@ -1,5 +1,6 @@
 import { desc, eq } from "drizzle-orm";
 import { db, wallets, walletTxns } from "@ridon/db";
+import { nextBalance } from "../../lib/money.js";
 
 const money = (n: number) => n.toFixed(2);
 
@@ -27,10 +28,7 @@ export const walletRepository = {
         (await tx.query.wallets.findFirst({ where: eq(wallets.userId, input.userId) })) ??
         (await tx.insert(wallets).values({ userId: input.userId }).returning())[0]!;
 
-      const current = Number(wallet.balance);
-      const delta = input.type === "credit" ? input.amount : -input.amount;
-      const next = Math.round((current + delta) * 100) / 100;
-      if (next < 0) throw new Error("insufficient_funds");
+      const next = nextBalance(Number(wallet.balance), input.amount, input.type);
 
       await tx.update(wallets).set({ balance: money(next) }).where(eq(wallets.userId, input.userId));
       const [txn] = await tx

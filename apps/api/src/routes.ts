@@ -9,6 +9,10 @@ import { adminRouter } from "./modules/admin/admin.routes.js";
 import { safetyRouter } from "./modules/safety/safety.routes.js";
 import { deliveriesRouter } from "./modules/deliveries/deliveries.routes.js";
 import { subscriptionsRouter } from "./modules/subscriptions/subscriptions.routes.js";
+import { rentalsRouter } from "./modules/rentals/rentals.routes.js";
+import { transitRouter } from "./modules/transit/transit.routes.js";
+import { intelligenceRouter } from "./modules/intelligence/intelligence.routes.js";
+import { organizationsRouter } from "./modules/organizations/organizations.routes.js";
 
 /** Mounts all /api/v1 resource routers. Grows per phase (spec §7). */
 export const apiRouter: RouterType = Router();
@@ -27,3 +31,7 @@ apiRouter.use("/admin", adminRouter);
 apiRouter.use("/safety", safetyRouter);
 apiRouter.use("/deliveries", deliveriesRouter);
 apiRouter.use("/subscriptions", subscriptionsRouter);
+apiRouter.use("/rentals", rentalsRouter);
+apiRouter.use("/transit", transitRouter);
+apiRouter.use("/intelligence", intelligenceRouter);
+apiRouter.use("/organizations", organizationsRouter);

@@ -24,6 +24,8 @@ erDiagram
   users ||--o{ trusted_contacts : has
   users ||--o{ safety_events : raises
   users ||--o{ deliveries : sends
+  users ||--o{ rentals : rides
+  rental_vehicles ||--o{ rentals : "rented as"
   users ||--o{ refresh_tokens : holds
 ```
 
@@ -43,11 +45,15 @@ erDiagram
 | `trusted_contacts` | Safety contacts for trip-share |
 | `safety_events` | SOS / route-deviation / unexpected-stop events |
 | `subscriptions` | Driver subscription plans (revenue model) |
+| `rental_vehicles` | Micromobility fleet (bike/scooter/ebike), QR code, location, battery, per-minute price |
+| `rentals` | Self-service rental sessions, pay-per-minute, wallet-settled |
+| `bus_routes` / `bus_stops` | Public bus routes + ordered stops, used by the multi-modal journey planner |
+| `organizations` / `org_members` | Corporate/business accounts + membership roles; rides can be billed to an org (`rides.org_id`) |
 | `notifications` | In-app notifications |
 | `refresh_tokens` | Hashed, rotating refresh tokens (auth) |
 | `otp_codes` | Hashed phone OTP codes with expiry |
 
-Enums (mirrored in `@ridon/shared`): `user_role`, `gender`, `vehicle_type`, `ride_status`, `bid_status`, `pay_method`, `pay_status`, `txn_type`, `delivery_status`, `verify_status`, `sub_status`.
+Enums (mirrored in `@ridon/shared`): `user_role`, `gender`, `vehicle_type`, `ride_status`, `bid_status`, `pay_method`, `pay_status`, `txn_type`, `delivery_status`, `verify_status`, `sub_status`, `rental_vehicle_type`, `rental_vehicle_status`, `rental_status`, `org_role`.
 
 ## Neon setup
 

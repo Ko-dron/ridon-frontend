@@ -58,6 +58,10 @@ Body: `phone`, `code`. Marks the phone verified. → `{ data: { ok: true } }`
 **Delivery:** `POST /deliveries`, `GET /deliveries[/:id]`, `POST /deliveries/:id/accept|status|confirm|cancel`.
 **Safety:** `POST /safety/sos`, `POST/GET /safety/events`, `POST /safety/events/:id/resolve`, `GET /rides/:id/share`, `GET /rides/share/:token` _(public)_.
 **Subscriptions (driver):** `GET /subscriptions/plans`, `GET /subscriptions/me`, `POST /subscriptions`, `POST /subscriptions/:id/cancel`. Paid plans lower the commission cut and are charged from the driver's wallet.
+**Rentals (micromobility):** `GET /rentals/vehicles?lat&lng&radiusKm`, `POST /rentals/unlock` (QR code), `GET /rentals[/:id]`, `POST /rentals/:id/end`. Pay-per-minute, settled from the wallet on end.
+**Transit / journey planner:** `GET /transit/routes[/:id]`, `GET /transit/journey?fromLat&fromLng&toLat&toLng` → multi-modal options (ride / rental / bus), fastest-first.
+**Intelligence (AI, heuristic):** `GET /intelligence/demand?lat&lng` (demand + suggested surge), `POST /intelligence/route/optimize` (multi-stop ordering), `POST /intelligence/fraud/score` _(admin)_. Demand surge is wired into ride quotes.
+**Corporate accounts:** `POST/GET /organizations`, `GET /organizations/:id`, `POST/DELETE /organizations/:id/members[/:userId]`, `POST /organizations/:id/rides/:rideId` (bill a completed ride), `GET /organizations/:id/statement?from&to`. Member roles: owner/admin/member.
 **Admin:** `GET /admin/rides/live|drivers|users|metrics|complaints`, `PATCH /admin/drivers/:id/verify`.
 
 ---

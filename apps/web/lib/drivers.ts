@@ -59,4 +59,8 @@ export const driversApi = {
     authed<{ profile: DriverProfile }>("/drivers/location", { method: "PATCH", body: body(input) }),
 
   earnings: () => authed<Earnings>("/drivers/earnings"),
+
+  heatmap: () => authed<{ generatedAt: string; points: HeatmapPoint[] }>("/drivers/heatmap"),
+
+  forecast: () => authed<Forecast>("/drivers/forecast"),
 };

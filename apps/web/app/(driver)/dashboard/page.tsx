@@ -5,6 +5,7 @@ import { MapCanvas, type MapPoint } from "@/components/map/map-canvas";
 import { DriverOnboardForm } from "@/components/driver/onboard-form";
 import { RequestCard, type IncomingRequest } from "@/components/driver/request-card";
 import { DriverTripPanel } from "@/components/driver/driver-trip-panel";
+import { DriverInsights } from "@/components/driver/driver-insights";
 import { Button } from "@/components/ui/button";
 import { useSession } from "@/lib/session";
 import { driversApi, type DriverProfile, type Earnings } from "@/lib/drivers";
@@ -211,6 +212,8 @@ export default function DriverDashboard() {
               ))}
             </div>
           )}
+
+          {!activeRide && <DriverInsights earnings={earnings} />}
         </div>
       </div>
     </div>

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
 import type { RideQuote, VehicleType } from "@ridon/shared";
@@ -176,6 +177,13 @@ export function BookingSheet({ pickupId, dropoffId, onPickupChange, onDropoffCha
             ? "Request & collect bids"
             : "Request ride"}
       </Button>
+
+      <Link
+        href="/deliveries"
+        className="mt-3 flex items-center justify-center gap-1 text-sm font-medium text-brand hover:underline"
+      >
+        📦 Send a package instead →
+      </Link>
     </motion.div>
   );
 }

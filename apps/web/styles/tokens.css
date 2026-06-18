@@ -1,0 +1,31 @@
+/**
+ * Ridon design tokens (spec §5). Colors are stored as space-separated RGB
+ * channels so Tailwind's `rgb(var(--token) / <alpha-value>)` can apply opacity.
+ */
+:root {
+  --brand: 85 56 238; /* #5538EE deep violet */
+  --brand-strong: 63 39 196; /* #3F27C4 */
+  --go: 25 195 125; /* #19C37D moving/success */
+  --accent: 255 176 32; /* #FFB020 energy/ratings */
+  --danger: 242 58 78; /* #F23A4E SOS/errors */
+  --info: 59 130 246; /* #3B82F6 */
+  --ink: 14 17 23; /* #0E1117 text */
+  --muted: 91 100 114; /* #5B6472 */
+  --surface: 255 255 255; /* #FFFFFF */
+  --surface-2: 246 247 251; /* #F6F7FB */
+  --border: 230 232 239; /* #E6E8EF */
+}
+
+.dark {
+  --brand: 124 104 255; /* lift violet for dark bg */
+  --brand-strong: 99 79 240;
+  --go: 37 211 138;
+  --accent: 255 184 51;
+  --danger: 255 92 110;
+  --info: 96 165 250;
+  --ink: 244 246 251; /* #F4F6FB text */
+  --muted: 154 163 178; /* #9AA3B2 */
+  --surface: 14 17 23; /* #0E1117 */
+  --surface-2: 22 26 35; /* #161A23 */
+  --border: 38 43 54; /* #262B36 */
+}

@@ -1,0 +1,41 @@
+@import "../styles/tokens.css";
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-surface text-ink antialiased;
+    font-feature-settings: "cv11", "ss01";
+  }
+  ::selection {
+    @apply bg-brand/20;
+  }
+}
+
+@layer utilities {
+  /* Fluid display scale (spec §5 typography). */
+  .text-display {
+    font-size: clamp(2.25rem, 5vw, 4rem);
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+  }
+  /* Subtle glass for live-map overlays only (spec §5). */
+  .glass {
+    @apply bg-surface/70 backdrop-blur-md border border-border/60;
+  }
+}
+
+/* Respect reduced motion (spec §5). */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

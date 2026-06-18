@@ -178,12 +178,14 @@ export function BookingSheet({ pickupId, dropoffId, onPickupChange, onDropoffCha
             : "Request ride"}
       </Button>
 
-      <Link
-        href="/deliveries"
-        className="mt-3 flex items-center justify-center gap-1 text-sm font-medium text-brand hover:underline"
-      >
-        📦 Send a package instead →
-      </Link>
+      <div className="mt-3 flex items-center justify-center gap-4 text-sm font-medium text-brand">
+        <Link href="/deliveries" className="hover:underline">
+          📦 Send a package
+        </Link>
+        <Link href="/journey" className="hover:underline">
+          🧭 Plan a journey
+        </Link>
+      </div>
     </motion.div>
   );
 }

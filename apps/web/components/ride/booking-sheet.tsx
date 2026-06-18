@@ -185,6 +185,9 @@ export function BookingSheet({ pickupId, dropoffId, onPickupChange, onDropoffCha
         <Link href="/journey" className="hover:underline">
           🧭 Plan a journey
         </Link>
+        <Link href="/rentals" className="hover:underline">
+          🛴 Rent a bike
+        </Link>
       </div>
     </motion.div>
   );

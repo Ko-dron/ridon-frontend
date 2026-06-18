@@ -78,8 +78,8 @@ export default function WalletPage() {
                 onChange={(e) => setMethod(e.target.value as PayMethod)}
                 className="h-11 w-full rounded-control border border-border bg-surface px-3 text-sm text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
               >
-                <option value="momo">Mobile Money</option>
-                <option value="card">Card</option>
+                <option value="momo" className="bg-surface text-ink">Mobile Money</option>
+                <option value="card" className="bg-surface text-ink">Card</option>
               </select>
             </label>
             <Button type="submit" disabled={loading}>

@@ -25,11 +25,13 @@ export function PlaceSelect({
         onChange={(e) => onChange(e.target.value)}
         className="h-11 w-full bg-transparent text-sm text-ink focus-visible:outline-none"
       >
-        <option value="">Select location…</option>
+        <option value="" className="bg-surface text-ink">
+          Select location…
+        </option>
         {CITIES.map((city) => (
-          <optgroup key={city} label={city}>
+          <optgroup key={city} label={city} className="bg-surface text-ink">
             {PLACES.filter((p) => p.city === city).map((p) => (
-              <option key={p.id} value={p.id}>
+              <option key={p.id} value={p.id} className="bg-surface text-ink">
                 {p.label}
               </option>
             ))}

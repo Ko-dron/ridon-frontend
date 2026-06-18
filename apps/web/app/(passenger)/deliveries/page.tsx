@@ -102,7 +102,7 @@ export default function DeliveriesPage() {
                 className="h-11 w-full rounded-control border border-border bg-surface px-3 text-sm capitalize text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
               >
                 {DELIVERY_CATEGORIES.map((c) => (
-                  <option key={c} value={c} className="capitalize">
+                  <option key={c} value={c} className="bg-surface capitalize text-ink">
                     {c}
                   </option>
                 ))}

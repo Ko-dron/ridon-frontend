@@ -55,6 +55,30 @@ export const driversRepository = {
     return row;
   },
 
+  /** Online drivers within a radius (PostGIS) — powers the live map for passengers. */
+  async findNearbyOnline(lat: number, lng: number, radiusKm: number) {
+    const point = sql`ST_SetSRID(ST_MakePoint(${lng}, ${lat}), 4326)::geography`;
+    const res = await db.execute(sql`
+      SELECT dp.user_id AS "driverId", dp.current_lat AS lat, dp.current_lng AS lng,
+             dp.rating, v.type AS "vehicleType",
+             ST_Distance(dp.geog, ${point}) / 1000 AS "distanceKm"
+      FROM driver_profiles dp
+      JOIN vehicles v ON v.driver_id = dp.user_id AND v.is_active = true
+      WHERE dp.is_online = true AND dp.geog IS NOT NULL
+        AND ST_DWithin(dp.geog, ${point}, ${radiusKm * 1000})
+      ORDER BY "distanceKm" ASC
+      LIMIT 30
+    `);
+    return res.rows as unknown as Array<{
+      driverId: string;
+      lat: number;
+      lng: number;
+      rating: string;
+      vehicleType: string;
+      distanceKm: number;
+    }>;
+  },
+
   /** Online drivers with a known location, joined to their active vehicle. */
   async findOnlineCandidates() {
     const rows = await db

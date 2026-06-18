@@ -25,6 +25,15 @@ export interface Earnings {
   week: { trips: number; gross: number; net: number };
 }
 
+export interface NearbyDriver {
+  driverId: string;
+  lat: number;
+  lng: number;
+  vehicleType: string;
+  rating: number;
+  distanceKm: number;
+}
+
 export interface HeatmapPoint {
   name: string;
   lat: number;
@@ -45,6 +54,12 @@ const body = (v: unknown) => JSON.stringify(v);
 
 export const driversApi = {
   me: () => authed<{ profile: DriverProfile | null }>("/drivers/me"),
+
+  /** Nearby online drivers for the live map (any authenticated user). */
+  nearby: (lat: number, lng: number, radiusKm = 5) => {
+    const qs = new URLSearchParams({ lat: String(lat), lng: String(lng), radiusKm: String(radiusKm) });
+    return authed<{ drivers: NearbyDriver[] }>(`/drivers/nearby?${qs}`);
+  },
 
   onboard: (input: DriverOnboardInput) =>
     authed<{ profile: DriverProfile; vehicle: { type: VehicleType } }>("/drivers/onboard", {

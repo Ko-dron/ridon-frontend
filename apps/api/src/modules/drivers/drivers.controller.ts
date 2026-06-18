@@ -3,6 +3,15 @@ import { sendData } from "../../lib/http.js";
 import { driversService } from "./drivers.service.js";
 
 export const driversController = {
+  async nearby(req: Request, res: Response) {
+    const { lat, lng, radiusKm } = req.query as unknown as {
+      lat: number;
+      lng: number;
+      radiusKm: number;
+    };
+    sendData(res, { drivers: await driversService.nearby(lat, lng, radiusKm) });
+  },
+
   async me(req: Request, res: Response) {
     const profile = await driversService.getMyProfile(req.user!.id);
     sendData(res, { profile });

@@ -24,6 +24,19 @@ export const driversService = {
     return row;
   },
 
+  /** Nearby online drivers for the passenger map (id + position + vehicle, no PII). */
+  async nearby(lat: number, lng: number, radiusKm: number) {
+    const rows = await driversRepository.findNearbyOnline(lat, lng, radiusKm);
+    return rows.map((d) => ({
+      driverId: d.driverId,
+      lat: d.lat,
+      lng: d.lng,
+      vehicleType: d.vehicleType,
+      rating: Number(d.rating),
+      distanceKm: Math.round(d.distanceKm * 100) / 100,
+    }));
+  },
+
   async getProfile(userId: string) {
     const profile = await driversRepository.getProfile(userId);
     if (!profile) throw notFound("Driver profile not found");

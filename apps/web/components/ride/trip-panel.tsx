@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 import type { RideStatus } from "@ridon/shared";
-import type { Ride } from "@/lib/rides";
+import { ridesApi, type Ride } from "@/lib/rides";
+import { safetyApi } from "@/lib/safety";
 import { Button } from "@/components/ui/button";
 
 const STATUS_LABEL: Record<RideStatus, string> = {
@@ -19,12 +20,14 @@ const STATUS_LABEL: Record<RideStatus, string> = {
 export function TripPanel({ ride, onCancel }: { ride: Ride; onCancel: () => void }) {
   const [sosOpen, setSosOpen] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [sosMsg, setSosMsg] = useState<string | null>(null);
   const fare = ride.finalFare ?? ride.suggestedFare;
   const canCancel = !["completed", "cancelled"].includes(ride.status);
 
+  /** Mint a public, read-only share link and hand it off (Web Share or clipboard). */
   async function share() {
-    const url = typeof window !== "undefined" ? window.location.href : "";
     try {
+      const { url } = await ridesApi.share(ride.id);
       if (navigator.share) await navigator.share({ title: "My Ridon trip", url });
       else {
         await navigator.clipboard.writeText(url);
@@ -32,7 +35,21 @@ export function TripPanel({ ride, onCancel }: { ride: Ride; onCancel: () => void
         setTimeout(() => setCopied(false), 2000);
       }
     } catch {
-      /* user dismissed */
+      /* user dismissed or offline */
+    }
+  }
+
+  async function raiseSos() {
+    setSosMsg("Sending…");
+    try {
+      const res = await safetyApi.sos({ rideId: ride.id });
+      setSosMsg(
+        res.notified > 0
+          ? `Alert sent to ${res.notified} trusted contact${res.notified > 1 ? "s" : ""} with your live trip.`
+          : "Alert logged. Add trusted contacts to auto-notify them.",
+      );
+    } catch {
+      setSosMsg("Could not send the alert — call 191 directly.");
     }
   }
 
@@ -102,12 +119,15 @@ export function TripPanel({ ride, onCancel }: { ride: Ride; onCancel: () => void
             Call Ghana emergency services on <a className="font-semibold text-danger" href="tel:191">191</a>, or
             share your live trip with a trusted contact.
           </p>
-          <div className="mt-2 flex gap-2">
+          <div className="mt-2 flex flex-wrap gap-2">
             <a href="tel:191">
               <Button variant="danger" size="sm">
                 Call 191
               </Button>
             </a>
+            <Button variant="secondary" size="sm" onClick={raiseSos}>
+              Alert my contacts
+            </Button>
             <Button variant="secondary" size="sm" onClick={share}>
               Share location
             </Button>
@@ -115,6 +135,7 @@ export function TripPanel({ ride, onCancel }: { ride: Ride; onCancel: () => void
               Close
             </Button>
           </div>
+          {sosMsg && <p className="mt-2 text-xs font-medium text-danger">{sosMsg}</p>}
         </div>
       )}
     </div>

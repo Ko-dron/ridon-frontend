@@ -88,4 +88,6 @@ export const ridesApi = {
 
   rate: (id: string, input: RateRideInput) =>
     authed<{ rating: unknown }>(`/rides/${id}/rate`, { method: "POST", body: body(input) }),
+
+  share: (id: string) => authed<{ url: string; expiresInHours: number }>(`/rides/${id}/share`),
 };

@@ -28,6 +28,11 @@ export const driversService = {
     return profile;
   },
 
+  /** Profile or null — used by the app to detect whether onboarding is needed. */
+  async getMyProfile(userId: string) {
+    return (await driversRepository.getProfile(userId)) ?? null;
+  },
+
   async earnings(driverId: string) {
     const now = new Date();
     const startOfDay = new Date(now.getFullYear(), now.getMonth(), now.getDate());

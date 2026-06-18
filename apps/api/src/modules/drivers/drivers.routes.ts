@@ -9,6 +9,7 @@ export const driversRouter: RouterType = Router();
 
 driversRouter.use(requireAuth, requireRole("driver"));
 
+driversRouter.get("/me", asyncHandler(driversController.me));
 driversRouter.post("/onboard", validate(driverOnboardSchema), asyncHandler(driversController.onboard));
 driversRouter.patch("/status", validate(driverStatusSchema), asyncHandler(driversController.setStatus));
 driversRouter.patch(

@@ -3,6 +3,11 @@ import { sendData } from "../../lib/http.js";
 import { driversService } from "./drivers.service.js";
 
 export const driversController = {
+  async me(req: Request, res: Response) {
+    const profile = await driversService.getMyProfile(req.user!.id);
+    sendData(res, { profile });
+  },
+
   async onboard(req: Request, res: Response) {
     const result = await driversService.onboard(req.user!.id, req.body);
     sendData(res, result, 201);

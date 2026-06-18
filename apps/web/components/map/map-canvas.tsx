@@ -2,15 +2,15 @@
 
 import { motion } from "framer-motion";
 import { useMemo } from "react";
-import { APIProvider, Map, Marker } from "@vis.gl/react-google-maps";
+import dynamic from "next/dynamic";
 
 export interface MapPoint {
   lat: number;
   lng: number;
 }
 
-interface MapCanvasProps {
-  /** The viewer's own live position (blue-style dot). */
+export interface MapCanvasProps {
+  /** The viewer's own live position. */
   user?: MapPoint | null;
   pickup?: MapPoint | null;
   dropoff?: MapPoint | null;
@@ -21,66 +21,27 @@ interface MapCanvasProps {
   className?: string;
 }
 
-const MAPS_KEY = process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY;
-const DEFAULT_CENTER = { lat: 6.6745, lng: -1.5716 }; // KNUST, Kumasi
-
-/** Coloured SVG data-URI marker (works without the google.maps namespace). */
-function dot(color: string, ring = "#ffffff") {
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22"><circle cx="11" cy="11" r="7" fill="${color}" stroke="${ring}" stroke-width="3"/></svg>`;
-  return `data:image/svg+xml,${encodeURIComponent(svg)}`;
-}
-function carPin(color: string) {
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="30" height="30"><circle cx="15" cy="15" r="13" fill="${color}" stroke="#fff" stroke-width="2"/><text x="15" y="20" font-size="14" text-anchor="middle">🚗</text></svg>`;
-  return `data:image/svg+xml,${encodeURIComponent(svg)}`;
-}
-
-const ORANGE = "#fe7f2d";
-const TEAL = "#233d4d";
-
 /**
- * Map surface. Renders Google Maps when NEXT_PUBLIC_GOOGLE_MAPS_API_KEY is set,
- * otherwise a dependency-free stylised fallback so the flow still runs in dev.
- * Markers: user position, pickup, drop-off, the assigned driver, and nearby cars.
+ * Leaflet + OpenStreetMap map (no API key / billing). Loaded client-only via
+ * dynamic import since Leaflet touches `window`; the stylised SVG renders as the
+ * loading placeholder. Markers: user, pickup, drop-off, assigned driver, nearby
+ * cars — coloured with the brand palette.
  */
+const LeafletMap = dynamic(() => import("./leaflet-map").then((m) => m.LeafletMap), {
+  ssr: false,
+  loading: () => <div className="h-full w-full animate-pulse bg-surface-2" />,
+});
+
 export function MapCanvas(props: MapCanvasProps) {
-  if (MAPS_KEY) return <GoogleMapView {...props} />;
-  return <StylisedMap {...props} />;
+  return <LeafletMap {...props} />;
 }
 
-function GoogleMapView({ user, pickup, dropoff, driver, nearbyDrivers, className }: MapCanvasProps) {
-  const center = user ?? pickup ?? driver ?? dropoff ?? DEFAULT_CENTER;
-  return (
-    <div className={className}>
-      <APIProvider apiKey={MAPS_KEY!}>
-        <Map
-          defaultCenter={center}
-          defaultZoom={14}
-          gestureHandling="greedy"
-          disableDefaultUI
-          clickableIcons={false}
-          style={{ width: "100%", height: "100%" }}
-        >
-          {(nearbyDrivers ?? []).map((d, i) => (
-            <Marker key={`nd-${i}`} position={d} icon={carPin(TEAL)} title="Driver nearby" />
-          ))}
-          {driver && <Marker position={driver} icon={carPin(ORANGE)} title="Your driver" />}
-          {pickup && <Marker position={pickup} icon={dot(ORANGE)} title="Pickup" />}
-          {dropoff && <Marker position={dropoff} icon={dot(TEAL)} title="Drop-off" />}
-          {user && <Marker position={user} icon={dot("#2563eb")} title="You" />}
-        </Map>
-      </APIProvider>
-    </div>
-  );
-}
+/* ---------- dependency-free stylised map (kept for any keyless context) ---------- */
 
-/* ---------- dependency-free fallback (no API key) ---------- */
-
-function StylisedMap({ user, pickup, dropoff, driver, nearbyDrivers, className }: MapCanvasProps) {
+export function StylisedMap({ user, pickup, dropoff, driver, nearbyDrivers, className }: MapCanvasProps) {
   const pts = useMemo(
     () =>
-      [user, pickup, dropoff, driver, ...(nearbyDrivers ?? [])].filter(
-        (p): p is MapPoint => !!p,
-      ),
+      [user, pickup, dropoff, driver, ...(nearbyDrivers ?? [])].filter((p): p is MapPoint => !!p),
     [user, pickup, dropoff, driver, nearbyDrivers],
   );
 
@@ -107,11 +68,7 @@ function StylisedMap({ user, pickup, dropoff, driver, nearbyDrivers, className }
   const u = user ? project(user) : null;
 
   return (
-    <div
-      className={`relative overflow-hidden bg-surface-2 ${className ?? ""}`}
-      aria-label="Trip map"
-      role="img"
-    >
+    <div className={`relative overflow-hidden bg-surface-2 ${className ?? ""}`} aria-label="Trip map" role="img">
       <svg className="absolute inset-0 h-full w-full" preserveAspectRatio="none">
         <defs>
           <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
@@ -138,24 +95,8 @@ function StylisedMap({ user, pickup, dropoff, driver, nearbyDrivers, className }
           </line>
         )}
       </svg>
-
-      {(nearbyDrivers ?? []).map((nd, i) => {
-        const pos = project(nd);
-        return (
-          <span
-            key={`nd-${i}`}
-            className="absolute -ml-1.5 -mt-1.5 grid h-3 w-3 place-items-center rounded-pill bg-ink/70 text-[8px]"
-            style={{ left: `${pos.x}%`, top: `${pos.y}%` }}
-            title="Driver nearby"
-          >
-            🚗
-          </span>
-        );
-      })}
-
       {p && <Pin x={p.x} y={p.y} tone="brand" label="Pickup" />}
       {d && <Pin x={d.x} y={d.y} tone="ink" label="Drop-off" />}
-
       {u && (
         <span
           className="absolute -ml-2 -mt-2 inline-flex h-4 w-4 rounded-pill border-2 border-white bg-info shadow-soft"
@@ -163,7 +104,6 @@ function StylisedMap({ user, pickup, dropoff, driver, nearbyDrivers, className }
           title="You"
         />
       )}
-
       {dr && (
         <motion.div
           className="absolute -ml-3 -mt-3 grid h-6 w-6 place-items-center"

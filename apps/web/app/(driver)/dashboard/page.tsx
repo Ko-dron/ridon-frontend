@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import { MapCanvas, type MapPoint } from "@/components/map/map-canvas";
 import { DriverOnboardForm } from "@/components/driver/onboard-form";
 import { RequestCard, type IncomingRequest } from "@/components/driver/request-card";
@@ -213,7 +214,20 @@ export default function DriverDashboard() {
             </div>
           )}
 
-          {!activeRide && <DriverInsights earnings={earnings} />}
+          {!activeRide && (
+            <>
+              <DriverInsights earnings={earnings} />
+              <Link
+                href="/subscriptions"
+                className="flex items-center justify-between rounded-card bg-surface-2 px-4 py-3 text-sm font-medium text-ink hover:bg-border/40"
+              >
+                <span>⭐ Subscription &amp; commission</span>
+                <span className="text-muted">
+                  {earnings ? `${Math.round(earnings.commissionRate * 100)}% →` : "→"}
+                </span>
+              </Link>
+            </>
+          )}
         </div>
       </div>
     </div>

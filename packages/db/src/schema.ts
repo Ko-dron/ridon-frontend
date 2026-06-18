@@ -51,6 +51,14 @@ export const deliveryStatus = pgEnum("delivery_status", [
 ]);
 export const verifyStatus = pgEnum("verify_status", ["pending", "approved", "rejected"]);
 export const subStatus = pgEnum("sub_status", ["active", "expired", "cancelled"]);
+export const rentalVehicleType = pgEnum("rental_vehicle_type", ["bike", "scooter", "ebike"]);
+export const rentalVehicleStatus = pgEnum("rental_vehicle_status", [
+  "available",
+  "in_use",
+  "maintenance",
+]);
+export const rentalStatus = pgEnum("rental_status", ["active", "completed", "cancelled"]);
+export const orgRole = pgEnum("org_role", ["owner", "admin", "member"]);
 
 /* ---------- users ---------- */
 export const users = pgTable(
@@ -150,6 +158,8 @@ export const rides = pgTable(
     completedAt: timestamp("completed_at", { withTimezone: true }),
     cancelledAt: timestamp("cancelled_at", { withTimezone: true }),
     cancelReason: text("cancel_reason"),
+    /** Set when the ride is billed to a corporate account (spec §13). */
+    orgId: uuid("org_id").references(() => organizations.id),
   },
   (t) => ({
     passengerIdx: index("rides_passenger_idx").on(t.passengerId),
@@ -291,6 +301,115 @@ export const subscriptions = pgTable("subscriptions", {
   endDate: timestamp("end_date", { withTimezone: true }),
 });
 
+/* ---------- micromobility rentals (bike/scooter, pay-per-minute) ---------- */
+export const rentalVehicles = pgTable(
+  "rental_vehicles",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    type: rentalVehicleType("type").notNull(),
+    /** Code printed on the QR sticker; scanned to unlock. */
+    code: varchar("code", { length: 20 }).notNull(),
+    status: rentalVehicleStatus("status").notNull().default("available"),
+    lat: doublePrecision("lat"),
+    lng: doublePrecision("lng"),
+    batteryLevel: integer("battery_level"),
+    /** Price per minute in GHS. */
+    pricePerMinute: numeric("price_per_minute", { precision: 10, scale: 2 }).notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => ({
+    codeIdx: uniqueIndex("rental_vehicle_code_idx").on(t.code),
+    statusIdx: index("rental_vehicle_status_idx").on(t.status),
+  }),
+);
+
+export const rentals = pgTable("rentals", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  userId: uuid("user_id")
+    .notNull()
+    .references(() => users.id),
+  vehicleId: uuid("vehicle_id")
+    .notNull()
+    .references(() => rentalVehicles.id),
+  status: rentalStatus("status").notNull().default("active"),
+  startLat: doublePrecision("start_lat"),
+  startLng: doublePrecision("start_lng"),
+  endLat: doublePrecision("end_lat"),
+  endLng: doublePrecision("end_lng"),
+  startedAt: timestamp("started_at", { withTimezone: true }).notNull().defaultNow(),
+  endedAt: timestamp("ended_at", { withTimezone: true }),
+  minutes: integer("minutes"),
+  /** Price-per-minute snapshot at unlock time, so later price changes don't alter past trips. */
+  ratePerMinute: numeric("rate_per_minute", { precision: 10, scale: 2 }).notNull(),
+  cost: numeric("cost", { precision: 10, scale: 2 }),
+});
+
+/* ---------- public transit (bus routes for the journey planner) ---------- */
+export const busRoutes = pgTable(
+  "bus_routes",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    code: varchar("code", { length: 20 }).notNull(),
+    name: varchar("name", { length: 140 }).notNull(),
+    /** Flat fare in GHS for the whole route. */
+    fare: numeric("fare", { precision: 10, scale: 2 }).notNull(),
+    color: varchar("color", { length: 20 }),
+    isActive: boolean("is_active").notNull().default(true),
+  },
+  (t) => ({
+    codeIdx: uniqueIndex("bus_route_code_idx").on(t.code),
+  }),
+);
+
+export const busStops = pgTable(
+  "bus_stops",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    routeId: uuid("route_id")
+      .notNull()
+      .references(() => busRoutes.id, { onDelete: "cascade" }),
+    name: varchar("name", { length: 140 }).notNull(),
+    lat: doublePrecision("lat").notNull(),
+    lng: doublePrecision("lng").notNull(),
+    /** Order of the stop along the route, starting at 0. */
+    sequence: integer("sequence").notNull(),
+  },
+  (t) => ({
+    routeIdx: index("bus_stop_route_idx").on(t.routeId),
+  }),
+);
+
+/* ---------- corporate / business accounts ---------- */
+export const organizations = pgTable("organizations", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  name: varchar("name", { length: 140 }).notNull(),
+  ownerId: uuid("owner_id")
+    .notNull()
+    .references(() => users.id),
+  billingEmail: varchar("billing_email", { length: 160 }),
+  /** Optional monthly spend cap in GHS. */
+  monthlyBudget: numeric("monthly_budget", { precision: 12, scale: 2 }),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+export const orgMembers = pgTable(
+  "org_members",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    orgId: uuid("org_id")
+      .notNull()
+      .references(() => organizations.id, { onDelete: "cascade" }),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    role: orgRole("role").notNull().default("member"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => ({
+    memberIdx: uniqueIndex("org_member_unique_idx").on(t.orgId, t.userId),
+  }),
+);
+
 /* ---------- notifications ---------- */
 export const notifications = pgTable("notifications", {
   id: uuid("id").primaryKey().defaultRandom(),
@@ -362,6 +481,7 @@ export const ridesRelations = relations(rides, ({ one, many }) => ({
   passenger: one(users, { fields: [rides.passengerId], references: [users.id] }),
   driver: one(users, { fields: [rides.driverId], references: [users.id] }),
   vehicle: one(vehicles, { fields: [rides.vehicleId], references: [vehicles.id] }),
+  organization: one(organizations, { fields: [rides.orgId], references: [organizations.id] }),
   bids: many(rideBids),
 }));
 
@@ -373,4 +493,31 @@ export const rideBidsRelations = relations(rideBids, ({ one }) => ({
 export const deliveriesRelations = relations(deliveries, ({ one }) => ({
   sender: one(users, { fields: [deliveries.senderId], references: [users.id] }),
   driver: one(users, { fields: [deliveries.driverId], references: [users.id] }),
+}));
+
+export const rentalVehiclesRelations = relations(rentalVehicles, ({ many }) => ({
+  rentals: many(rentals),
+}));
+
+export const rentalsRelations = relations(rentals, ({ one }) => ({
+  user: one(users, { fields: [rentals.userId], references: [users.id] }),
+  vehicle: one(rentalVehicles, { fields: [rentals.vehicleId], references: [rentalVehicles.id] }),
+}));
+
+export const busRoutesRelations = relations(busRoutes, ({ many }) => ({
+  stops: many(busStops),
+}));
+
+export const busStopsRelations = relations(busStops, ({ one }) => ({
+  route: one(busRoutes, { fields: [busStops.routeId], references: [busRoutes.id] }),
+}));
+
+export const organizationsRelations = relations(organizations, ({ one, many }) => ({
+  owner: one(users, { fields: [organizations.ownerId], references: [users.id] }),
+  members: many(orgMembers),
+}));
+
+export const orgMembersRelations = relations(orgMembers, ({ one }) => ({
+  organization: one(organizations, { fields: [orgMembers.orgId], references: [organizations.id] }),
+  user: one(users, { fields: [orgMembers.userId], references: [users.id] }),
 }));

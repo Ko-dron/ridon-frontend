@@ -9,3 +9,7 @@ export * from "./schemas/wallet";
 export * from "./schemas/safety";
 export * from "./schemas/delivery";
 export * from "./schemas/subscription";
+export * from "./schemas/rental";
+export * from "./schemas/transit";
+export * from "./schemas/intelligence";
+export * from "./schemas/organization";

@@ -9,6 +9,9 @@ import {
   rides,
   ratings,
   trustedContacts,
+  rentalVehicles,
+  busRoutes,
+  busStops,
 } from "./schema.js";
 
 type VehicleType = (typeof vehicles.$inferInsert)["type"];
@@ -176,6 +179,37 @@ async function main() {
   await db.insert(ratings).values([
     { rideId: completed[0]!.id, raterId: passengerRows[0]!.id, rateeId: yaw, score: 5, comment: "Smooth ride!" },
     { rideId: completed[2]!.id, raterId: passengerRows[1]!.id, rateeId: kojo, score: 4, comment: "Comfortable." },
+  ]);
+
+  // Micromobility: scattered bikes/scooters around KNUST + Accra for QR-unlock demo.
+  await db.delete(rentalVehicles);
+  await db.insert(rentalVehicles).values([
+    { type: "bike", code: "RIDON-B01", lat: 6.6745, lng: -1.5716, batteryLevel: null, pricePerMinute: "0.30" },
+    { type: "scooter", code: "RIDON-S01", lat: 6.6790, lng: -1.5690, batteryLevel: 88, pricePerMinute: "0.50" },
+    { type: "ebike", code: "RIDON-E01", lat: 6.6712, lng: -1.5742, batteryLevel: 64, pricePerMinute: "0.60" },
+    { type: "scooter", code: "RIDON-S02", lat: 5.6037, lng: -0.1870, batteryLevel: 92, pricePerMinute: "0.50" },
+    { type: "bike", code: "RIDON-B02", lat: 5.6108, lng: -0.1830, batteryLevel: null, pricePerMinute: "0.30" },
+  ]);
+
+  // Public transit: two demo bus routes (Kumasi + Accra) for the journey planner.
+  await db.delete(busStops);
+  await db.delete(busRoutes);
+  const [kumasiRoute, accraRoute] = await db
+    .insert(busRoutes)
+    .values([
+      { code: "K1", name: "KNUST – Kejetia", fare: "3.00", color: "#16a34a" },
+      { code: "A1", name: "Circle – Madina", fare: "4.50", color: "#2563eb" },
+    ])
+    .returning();
+  await db.insert(busStops).values([
+    { routeId: kumasiRoute!.id, name: "KNUST Main Gate", lat: 6.6745, lng: -1.5716, sequence: 0 },
+    { routeId: kumasiRoute!.id, name: "Tech Junction", lat: 6.6835, lng: -1.5800, sequence: 1 },
+    { routeId: kumasiRoute!.id, name: "Stadium", lat: 6.6900, lng: -1.6050, sequence: 2 },
+    { routeId: kumasiRoute!.id, name: "Kejetia Terminal", lat: 6.6960, lng: -1.6160, sequence: 3 },
+    { routeId: accraRoute!.id, name: "Kwame Nkrumah Circle", lat: 5.5710, lng: -0.2090, sequence: 0 },
+    { routeId: accraRoute!.id, name: "37 Station", lat: 5.5840, lng: -0.1860, sequence: 1 },
+    { routeId: accraRoute!.id, name: "Legon", lat: 5.6500, lng: -0.1870, sequence: 2 },
+    { routeId: accraRoute!.id, name: "Madina Terminal", lat: 5.6680, lng: -0.1660, sequence: 3 },
   ]);
 
   console.log("✅ Seed complete.");

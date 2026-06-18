@@ -8,6 +8,27 @@
       "when": 1781787667342,
       "tag": "0000_tan_bloodstorm",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1781808337747,
+      "tag": "0001_true_blackheart",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1781809377400,
+      "tag": "0002_parallel_thanos",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1781810159777,
+      "tag": "0003_amazing_warlock",
+      "breakpoints": true
     }
   ]
 }

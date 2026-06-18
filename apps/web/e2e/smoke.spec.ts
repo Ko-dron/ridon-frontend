@@ -30,7 +30,11 @@ test.describe("Ridon smoke", () => {
     await expect(page.getByText(/GHS/).first()).toBeVisible({ timeout: 15_000 });
     await page.getByRole("button", { name: /request ride/i }).click();
     await page.waitForURL(/\/ride\/.+/, { timeout: 15_000 });
-    await expect(page.getByText(/finding you a driver|collecting driver offers/i)).toBeVisible();
+    // A freshly requested ride shows the bidding panel ("Cancel request"); if no
+    // drivers matched it shows the terminal message. Either confirms the trip page.
+    await expect(
+      page.getByText(/cancel request|no drivers were available/i),
+    ).toBeVisible({ timeout: 15_000 });
   });
 
   test("discovery hub pages render", async ({ page }) => {

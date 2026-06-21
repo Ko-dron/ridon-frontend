@@ -1,0 +1,32 @@
+/**
+ * Ridon design tokens (spec §5). Colors are stored as space-separated RGB
+ * channels so Tailwind's `rgb(var(--token) / <alpha-value>)` can apply opacity.
+ * Brand palette: #fe7f2d (orange) + #233d4d (deep teal).
+ */
+:root {
+  --brand: 254 127 45; /* #fe7f2d orange */
+  --brand-strong: 224 106 26; /* #e06a1a darker orange (hover) */
+  --go: 25 195 125; /* #19C37D moving/success */
+  --accent: 255 176 32; /* #FFB020 energy/ratings */
+  --danger: 242 58 78; /* #F23A4E SOS/errors */
+  --info: 53 99 132; /* #356384 teal-blue */
+  --ink: 35 61 77; /* #233d4d deep teal text */
+  --muted: 91 110 122; /* #5B6E7A teal-grey */
+  --surface: 255 255 255; /* #FFFFFF */
+  --surface-2: 244 246 248; /* #F4F6F8 */
+  --border: 224 230 234; /* #E0E6EA */
+}
+
+.dark {
+  --brand: 255 146 77; /* #ff924d lifted orange for dark bg */
+  --brand-strong: 254 127 45; /* #fe7f2d */
+  --go: 37 211 138;
+  --accent: 255 184 51;
+  --danger: 255 92 110;
+  --info: 122 170 198; /* #7AAAC6 */
+  --ink: 238 242 244; /* #EEF2F4 text */
+  --muted: 150 170 182; /* #96AAB6 */
+  --surface: 26 45 56; /* #1A2D38 deep teal base */
+  --surface-2: 35 61 77; /* #233d4d cards */
+  --border: 52 78 92; /* #344E5C */
+}

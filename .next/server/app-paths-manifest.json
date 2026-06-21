@@ -1,0 +1,19 @@
+{
+  "/_not-found/page": "app/_not-found/page.js",
+  "/icon.png/route": "app/icon.png/route.js",
+  "/(admin)/admin/dashboard/page": "app/(admin)/admin/dashboard/page.js",
+  "/(driver)/dashboard/page": "app/(driver)/dashboard/page.js",
+  "/(driver)/subscriptions/page": "app/(driver)/subscriptions/page.js",
+  "/(passenger)/deliveries/page": "app/(passenger)/deliveries/page.js",
+  "/(passenger)/home/page": "app/(passenger)/home/page.js",
+  "/(passenger)/journey/page": "app/(passenger)/journey/page.js",
+  "/(passenger)/organizations/page": "app/(passenger)/organizations/page.js",
+  "/(passenger)/rentals/page": "app/(passenger)/rentals/page.js",
+  "/(passenger)/ride/[id]/page": "app/(passenger)/ride/[id]/page.js",
+  "/(passenger)/wallet/page": "app/(passenger)/wallet/page.js",
+  "/page": "app/page.js",
+  "/s/[token]/page": "app/s/[token]/page.js",
+  "/(auth)/login/page": "app/(auth)/login/page.js",
+  "/(auth)/register/page": "app/(auth)/register/page.js",
+  "/(auth)/onboard-driver/page": "app/(auth)/onboard-driver/page.js"
+}

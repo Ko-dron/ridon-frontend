@@ -1,0 +1,39 @@
+# Render Blueprint — deploys the Ridon API (backend).
+# Web (frontend) goes to Vercel; database is Neon. See docs/DEPLOYMENT.md.
+services:
+  - type: web
+    name: ridon-api
+    runtime: node
+    region: frankfurt # closest Render region to Ghana
+    plan: starter # free tier sleeps on inactivity — use paid for real-time Socket.IO
+    rootDir: .
+    # corepack activates the pnpm version pinned in package.json (packageManager).
+    buildCommand: corepack enable && pnpm install --frozen-lockfile && pnpm --filter @ridon/api build
+    startCommand: node backend/dist/index.js
+    healthCheckPath: /api/v1/health
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: ACCESS_TOKEN_TTL
+        value: 15m
+      - key: REFRESH_TOKEN_TTL_DAYS
+        value: "30"
+      - key: SMS_PROVIDER
+        value: console
+      # --- Secrets: set these in the Render dashboard (sync:false keeps them out of git) ---
+      - key: DATABASE_URL # Neon pooled connection string
+        sync: false
+      - key: JWT_ACCESS_SECRET
+        sync: false
+      - key: JWT_REFRESH_SECRET
+        sync: false
+      - key: CORS_ORIGIN # Vercel domain(s), comma-separated
+        sync: false
+      # Optional (Phase 1) — uncomment as needed:
+      # - key: PAYSTACK_SECRET_KEY
+      #   sync: false
+      # - key: PAYSTACK_WEBHOOK_SECRET
+      #   sync: false
+      # - key: MAPBOX_SERVER_TOKEN
+      #   sync: false

@@ -4,7 +4,7 @@ Ridon deploys as three independent pieces: **Neon** (database), **Render** (API)
 
 ## Environment variables
 
-### API (`apps/api`)
+### API (`backend`)
 | Var | Required | Notes |
 |---|---|---|
 | `NODE_ENV` | ✓ | `production` on Render |
@@ -19,13 +19,14 @@ Ridon deploys as three independent pieces: **Neon** (database), **Render** (API)
 | `SMS_PROVIDER` + `TWILIO_*` | | `console` for dev |
 | `MAPBOX_SERVER_TOKEN` | | geocoding/directions |
 
-### Web (`apps/web`)
+### Web (`frontend`)
 | Var | Required | Notes |
 |---|---|---|
 | `NEXT_PUBLIC_API_URL` | ✓ | `https://<render-app>/api/v1` |
 | `NEXT_PUBLIC_WS_URL` | ✓ | `https://<render-app>` |
-| `NEXT_PUBLIC_MAPBOX_TOKEN` | | Phase 1 |
 | `NEXT_PUBLIC_PAYSTACK_PUBLIC_KEY` | | Phase 1 |
+
+> Map uses Leaflet + OpenStreetMap tiles — no map key required.
 
 ## 1. Neon (database)
 
@@ -33,18 +34,18 @@ Ridon deploys as three independent pieces: **Neon** (database), **Render** (API)
 2. Copy the **pooled** connection string → `DATABASE_URL` (local + Render).
 3. `pnpm --filter @ridon/db db:migrate && pnpm --filter @ridon/db db:seed`.
 
-## 2. Render (API — `apps/api`)
+## 2. Render (API — `backend`)
 
 - New **Web Service** from the repo.
 - **Build:** `pnpm install && pnpm --filter @ridon/api build`
-- **Start:** `node apps/api/dist/index.js`  _(or set root dir `apps/api` and `node dist/index.js`)_
+- **Start:** `node backend/dist/index.js`  _(or set root dir `backend` and `node dist/index.js`)_
 - Set env vars from the API table. Render supports WebSockets natively (good for Socket.IO).
 - **Webhook:** set Paystack webhook to `https://<render-app>/api/v1/payments/webhook`.
 - ⚠️ Free tier sleeps on inactivity — use a paid instance for production real-time.
 
-## 3. Vercel (web — `apps/web`)
+## 3. Vercel (web — `frontend`)
 
-- Import the repo, set **Root Directory** = `apps/web` (Next.js auto-detected).
+- Import the repo, set **Root Directory** = `frontend` (Next.js auto-detected).
 - Set `NEXT_PUBLIC_*` vars (point at the Render URL).
 - After first deploy, add the Vercel domain to the API `CORS_ORIGIN` and redeploy the API.
 

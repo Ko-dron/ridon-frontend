@@ -1,6 +1,6 @@
 /**
  * Shared Tailwind preset implementing the Ridon design system (spec §5).
- * Colors map to CSS variables defined in apps/web/styles/tokens.css so that
+ * Colors map to CSS variables defined in frontend/styles/tokens.css so that
  * light/dark theming is driven by a single source of truth.
  */
 /** @type {import('tailwindcss').Config} */

@@ -62,8 +62,8 @@ ridon/
 pnpm install
 
 # 2. configure env
-cp apps/api/.env.example apps/api/.env       # set DATABASE_URL + JWT secrets
-cp apps/web/.env.example apps/web/.env.local
+cp backend/.env.example backend/.env       # set DATABASE_URL + JWT secrets
+cp frontend/.env.example frontend/.env.local
 
 # 3. database: generate + apply migrations, then seed demo data
 pnpm db:generate
@@ -92,7 +92,6 @@ Full table in [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md). Reference file: [`.env
 | `SMS_PROVIDER` | api | `console` (dev) · `twilio` · `arkesel` · `hubtel` |
 | `PAYSTACK_SECRET_KEY` | api | Payments (Phase 1) |
 | `NEXT_PUBLIC_API_URL` / `NEXT_PUBLIC_WS_URL` | web | Points the app at the API |
-| `NEXT_PUBLIC_MAPBOX_TOKEN` | web | Map + geocoding (Phase 1) |
 
 ## 🧪 Tests & quality
 

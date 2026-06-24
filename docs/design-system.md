@@ -1,6 +1,6 @@
 # Ridon Design System
 
-Brand personality: **confident, modern, safe, energetic** — deliberately distinct from competitors' green/black palettes. Source of truth: [`apps/web/styles/tokens.css`](../apps/web/styles/tokens.css) + the Tailwind preset in [`packages/config/tailwind/preset.cjs`](../packages/config/tailwind/preset.cjs).
+Brand personality: **confident, modern, safe, energetic** — deliberately distinct from competitors' green/black palettes. Source of truth: [`frontend/styles/tokens.css`](../frontend/styles/tokens.css) + the Tailwind preset in [`packages/config/tailwind/preset.cjs`](../packages/config/tailwind/preset.cjs).
 
 ## Color tokens
 
